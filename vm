@@ -1,0 +1,36 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+veri = {
+    "yorum": [
+        "Bu ürün harika",
+        "Hiç beğenmedim",
+        "Oldukça iyi, tavsiye ederim",
+        "Fena değil ama en iyisi değil",
+        "Şimdiye kadar aldığım en kötü şey",
+        "Bayıldım! Çok kullanışlı",
+        "Kötü değil ama daha iyi olabilirdi"
+    ],
+    "puan": [5, 1, 4, 3, 1, 5, 3]
+}
+
+df = pd.DataFrame(veri)
+
+df["kelime_sayısı"] = df["yorum"].apply(lambda x: len(x.split()))
+df["iyi_var"] = df["yorum"].apply(lambda x: 1 if "iyi" in x.lower() else 0)
+df["kötü_var"] = df["yorum"].apply(lambda x: 1 if "kötü" in x.lower() else 0)
+
+X = df[["kelime_sayısı", "iyi_var", "kötü_var"]]
+y = df["puan"]
+
+X_egitim, X_test, y_egitim, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+model = LinearRegression()
+model.fit(X_egitim, y_egitim)
+
+tahminler = model.predict(X_test)
+
+for i, tahmin in enumerate(tahminler):
+    print(f"Tahmin: {tahmin:.2f}, Gerçek: {y_test.values[i]}")
+
